@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ParaVie — Parapharmacie en ligne
 
-## Getting Started
+Site e-commerce parapharmacie (Tunisie). Commande en ligne, paiement à la livraison, espace admin.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Next.js 16** (App Router)
+- **Prisma** + **Supabase** (PostgreSQL)
+- **Tailwind CSS**
+
+## Structure du projet
+
+```
+src/
+├── app/
+│   ├── page.tsx              # Accueil
+│   ├── catalogue/            # Catalogue produits
+│   ├── produit/[id]/         # Fiche produit
+│   ├── panier/               # Panier
+│   ├── commande/             # Checkout (sans compte obligatoire)
+│   ├── connexion/            # Login unique (client + admin)
+│   ├── inscription/          # Compte client (optionnel)
+│   ├── mon-compte/           # Profil + commandes client
+│   ├── admin/
+│   │   ├── (protected)/      # Dashboard, produits, commandes
+│   │   └── page.tsx          # Redirect
+│   └── api/
+│       ├── auth/             # Login, register, session
+│       ├── orders/           # Commandes client
+│       └── admin/            # CRUD produits & commandes
+├── components/
+│   ├── admin/                # UI admin (tables, nav, modal)
+│   ├── auth/                 # Formulaires login/register
+│   └── ...                   # Header, Footer, ProductCard
+├── contexts/
+│   └── CartContext.tsx       # Panier (localStorage)
+└── lib/
+    ├── auth/                 # Sessions client + admin
+    ├── prisma.ts             # Client DB
+    ├── constants.ts
+    ├── format.ts
+    └── types.ts              # Types partagés
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Démarrage
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+cp .env.example .env   # remplir DATABASE_URL + DIRECT_URL Supabase
+npm run db:setup
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Site : http://localhost:3000
+- Admin : http://localhost:3000/connexion
 
-## Learn More
+## Variables d'environnement
 
-To learn more about Next.js, take a look at the following resources:
+```env
+DATABASE_URL=   # Supabase pooler (port 6543)
+DIRECT_URL=     # Supabase direct (port 5432)
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Commande | Description |
+|----------|-------------|
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build production |
+| `npm run db:setup` | Migrations + seed |
+| `npm run db:studio` | Prisma Studio |
 
-## Deploy on Vercel
+## Flux
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Client** : Catalogue → Panier → Commande (formulaire) → Confirmation  
+**Admin** : Connexion → Dashboard → Produits / Commandes (tableaux)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Compte client **optionnel** — commande possible sans inscription.
